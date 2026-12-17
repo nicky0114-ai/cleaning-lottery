@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>班級打掃工作抽籤</title>
+  <link rel="stylesheet" href="styles.css?v=1.0.0" />
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🧹</div>
+        <div>
+          <div class="brand-title">班級打掃工作抽籤</div>
+        </div>
+        <span class="rule-pill">✓ 抽籤規則：每人輪替新工作（不重複上次工作）</span>
+      </div>
+
+      <div class="controls">
+        <button id="drawBtn" class="btn btn-primary" type="button">🎲 一鍵抽籤</button>
+
+        <div class="segmented" role="tablist" aria-label="檢視模式">
+          <button id="viewJobsBtn" class="active" type="button">依工作檢視</button>
+          <button id="viewSeatsBtn" type="button">依座號 (1–28)</button>
+        </div>
+
+        <button id="prevBtn" class="btn" type="button">📋 上次分工</button>
+        <button id="copyBtn" class="btn" type="button">📄 複製結果</button>
+        <button id="soundBtn" class="btn" type="button" title="開關抽籤音效">🔊 音效開</button>
+        <button id="printBtn" class="btn" type="button">🖨️ 列印</button>
+      </div>
+    </header>
+
+    <div class="status-bar">
+      <div class="status-text">
+        <span id="statusDot" class="status-dot"></span>
+        <span id="statusMsg">點擊「一鍵抽籤」開始公開分配本輪打掃工作（共 28 人、11 項工作）</span>
+      </div>
+      <div class="status-text" id="roundInfo" style="font-size: 13px;"></div>
+    </div>
+
+    <main id="jobsView">
+      <section class="section">
+        <div class="section-header">
+          <span class="area-badge indoor">🏫 內掃區</span>
+          <span class="area-meta">8 項工作・共 18 人</span>
+        </div>
+        <div id="indoorGrid" class="jobs-grid indoor-grid"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-header">
+          <span class="area-badge outdoor">🌳 外掃區</span>
+          <span class="area-meta">3 項工作・共 10 人</span>
+        </div>
+        <div id="outdoorGrid" class="jobs-grid outdoor-grid"></div>
+      </section>
+    </main>
+
+    <section id="seatsView" class="seat-board">
+      <div class="section-header" style="margin-bottom: 14px;">
+        <span class="area-badge indoor" style="background:#eef2ff;color:#3730a3;border-color:#c7d2fe;">🔢 座號工作對照表（1～28 號）</span>
+        <span class="area-meta">方便同學快速找到自己的新工作</span>
+      </div>
+      <div id="seatGrid" class="seat-grid"></div>
+    </section>
+  </div>
+
+  <div id="prevModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="prevModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div id="prevModalTitle" class="modal-title">📋 上次打掃工作對照表</div>
+        <button id="closePrevModal" class="btn" type="button">關閉</button>
+      </div>
+      <table class="prev-table">
+        <thead>
+          <tr>
+            <th style="width: 90px;">區域</th>
+            <th style="width: 140px;">工作項目</th>
+            <th style="width: 66px;">人數</th>
+            <th>上次座號</th>
+          </tr>
+        </thead>
+        <tbody id="prevTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="cfgModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cfgModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div id="cfgModalTitle" class="modal-title">設定管理</div>
+        <button id="closeCfgModal" class="btn" type="button">關閉</button>
+      </div>
+      <div class="field">
+        <label for="cfgIndoorOnly">群組 A（逗號或頓號分隔）</label>
+        <input id="cfgIndoorOnly" type="text" />
+      </div>
+      <div class="field">
+        <label for="cfgRoomPool">群組 B（逗號或頓號分隔）</label>
+        <input id="cfgRoomPool" type="text" />
+      </div>
+      <div class="field">
+        <label for="cfgPrevJson">上次分工名單（每行格式：工作名稱: 座號1, 座號2...）</label>
+        <textarea id="cfgPrevJson" rows="11" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px;"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="applyCurrentAsPrevBtn" class="btn" type="button">將本次抽籤套用為上次名單</button>
+        <button id="resetCfgBtn" class="btn" type="button">恢復預設值</button>
+        <button id="saveCfgBtn" class="btn btn-primary" type="button" style="padding:9px 18px;font-size:14px;">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js?v=1.0.0"></script>
+</body>
+</html>
